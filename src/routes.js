@@ -29,6 +29,10 @@ export function registerRoutes(app, { cfg, db, locations, orders, dispatch, eta,
   };
 
   app.get('/health', async () => ({ ok: true }));
+  app.get('/', { schema: { hide: true } }, async () => ({
+    service: 'Tomato delivery backend', status: 'ok', docs: '/docs', health: '/health',
+    tracking: 'GET /api/orders/:id/track (SSE)', readme: 'https://github.com/jd-nileshh/tomato-backend#readme',
+  }));
 
   app.post('/api/auth/register', {
     schema: { tags: ['auth'], body: obj(['email', 'password', 'role'], {
