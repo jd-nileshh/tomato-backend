@@ -9,24 +9,6 @@ Fastify API, PostgreSQL (orders, offers, queue) and Redis (rider GEO index, pub/
 
 Deploy: push to GitHub, then Render > New > Blueprint (`render.yaml`). Settings are listed in `.env.example`.
 
-## Architecture
-    API ── tx: status=READY + insert dispatch_jobs ──> Postgres <── dispatch worker (polls every 200 ms)
-     │ pings                                                            │ GEOSEARCH
-     └──────────> Redis: GEO + last-seen + PUBLISH <───────────────────┘
-                              └──> SSE gateway ──> customer
-
-| Module | Job |
-|---|---|
-| `orders.js` | state machine, idempotent creation |
-| `dispatch.js` | queue worker, offers, accept/reject, batching, surge |
-| `locations.js` | pings, nearest riders, offline sweep |
-| `tracking.js`, `eta.js` | SSE and ETA |
-| `payments.js` | signed webhook |
-| `support.js` | grounded support and delay classification |
-
-The queue is a Postgres table claimed with `FOR UPDATE SKIP LOCKED`. A job is enqueued in the same transaction that
-marks the order READY, so it cannot be lost. `ROLE=api` and `ROLE=worker` run the two halves separately.
-
 ## API
 Errors: `{"error":{"code","message","details?"}}`. Auth: `Authorization: Bearer <jwt>`.
 
